@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROJECT ROCKY AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #050914;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+h1 {
+  color: #00bfff;
+  margin-top: 35px;
+  font-size: 27px;
+}
+
+.orb {
+  width: 155px;
+  height: 155px;
+  margin: 65px auto 25px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #00bfff, #003366, #050914);
+  box-shadow: 0 0 35px #008cff;
+  animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 20px #008cff; }
+  to { box-shadow: 0 0 55px #00bfff; }
+}
+
+button, select {
+  padding: 14px 22px;
+  border: none;
+  border-radius: 25px;
+  background: #008cff;
+  color: white;
+  font-size: 16px;
+  margin: 10px;
+}
+
+input {
+  width: 85%;
+  padding: 15px;
+  border-radius: 20px;
+  border: 1px solid #008cff;
+  background: #101b30;
+  color: white;
+  font-size: 16px;
+}
+
+#reply {
+  margin: 25px auto;
+  padding: 15px;
+  width: 90%;
+  min-height: 65px;
+  border: 1px solid #008cff;
+  border-radius: 15px;
+  color: #00d5ff;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>PROJECT ROCKY AI</h1>
+<p>Your Personal AI Assistant</p>
+
+<div class="orb"></div>
+
+<p id="status">ROCKY IS READY</p>
+
+<button onclick="listen()">🎤 TALK TO ROCKY</button>
+
+<br>
+
+<select id="voice">
+<option value="male">Male Voice</option>
+<option value="female">Female Voice</option>
+</select>
+
+<br>
+
+<input id="message" placeholder="Type your message here">
+
+<br>
+
+<button onclick="sendMessage()">SEND</button>
+
+<div id="reply">Hello! I am Rocky AI.</div>
+
+<script>
+
+function speak(text) {
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "hi-IN";
+
+  const voices = speechSynthesis.getVoices();
+  const selected = document.getElementById("voice").value;
+
+  if (selected === "female") {
+    speech.voice = voices.find(v =>
+      /female|woman/i.test(v.name)
+    ) || null;
+  } else {
+    speech.voice = voices.find(v =>
+      /male|man/i.test(v.name)
+    ) || null;
+  }
+
+  speechSynthesis.speak(speech);
+}
+
+function answer(text) {
+  let reply;
+
+  if (text.includes("hello") || text.includes("हेलो")) {
+    reply = "Hello! Main Rocky AI hoon. Kaise ho?";
+  }
+  else if (text.includes("नाम") || text.includes("name")) {
+    reply = "Mera naam Rocky AI hai.";
+  }
+  else if (text.includes("समय") || text.includes("time")) {
+    reply = "Abhi ka samay " +
+      new Date().toLocaleTimeString("hi-IN");
+  }
+  else if (text.includes("कैसे हो")) {
+    reply = "Main bilkul ready hoon. Batao kya karna hai?";
+  }
+  else {
+    reply = "Main tumhari baat sun raha hoon. Online AI brain abhi connect nahi hua hai.";
+  }
+
+  document.getElementById("reply").innerText = reply;
+  speak(reply);
+}
+
+function sendMessage() {
+  const text = document.getElementById("message").value.toLowerCase();
+
+  if (text.trim() !== "") {
+    answer(text);
+    document.getElementById("message").value = "";
+  }
+}
+
+function listen() {
+  const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+    document.getElementById("status").innerText =
+      "Voice recognition is not supported in this browser.";
+    return;
+  }
+
+  const recognition = new Recognition();
+  recognition.lang = "hi-IN";
+
+  document.getElementById("status").innerText = "ROCKY IS LISTENING...";
+
+  recognition.onresult = function(event) {
+    const text = event.results[0][0].transcript;
+    document.getElementById("message").value = text;
+    answer(text.toLowerCase());
+  };
+
+  recognition.onerror = function() {
+    document.getElementById("status").innerText =
+      "Microphone error. Please try again.";
+  };
+
+  recognition.onend = function() {
+    document.getElementById("status").innerText = "ROCKY IS READY";
+  };
+
+  recognition.start();
+}
+
+</script>
+
+</body>
+</html>
